@@ -71,3 +71,43 @@ The model reads orders only through the `get_order` tool, scoped to the signed-i
 
 ## Live
 https://tomato-live-4mif.onrender.com (docs at /docs)
+
+## Environment
+See `.env.example` for every variable.
+
+## Test logins
+Log in with `POST /api/auth/login`.
+
+| Role | Email | Password |
+|---|---|---|
+| Customer | demo.customer@tomato.local | demo-pass-123 |
+| Restaurant | demo.restaurant@tomato.local | demo-pass-123 |
+| Rider | demo.rider@tomato.local | demo-pass-123 |
+
+Create them with `BASE_URL=<url> node scripts/seed-demo.js`. The admin password is not published.
+Automated tests can use `POST /api/eval/actors` instead.
+
+## Feature status
+| Item | Status |
+|---|---|
+| M1 Auth, roles, validation, errors | Done |
+| M2 State machine, idempotent creation | Done, tested |
+| M3 Rider locations, offline detection | Done, tested |
+| M4 Dispatch | Done, tested. Live run: 100 riders, 300 orders in 120 s, 0 double assignments |
+| M5 Live tracking and ETA (SSE) | Done. ETA is a distance estimate |
+| M6 Payment webhook | Done, tested |
+| M7 AI support | Tool-call code written; not verified with a real model. Rule-based answers without an API key |
+| G1 Race tests | Done |
+| G2 Simulator | Done |
+| Bonus: batching | Implemented, no dedicated test |
+| Bonus: rate limiting | Implemented (auth, support), no dedicated test |
+| Bonus: surge-aware assignment | Not built |
+
+The live load run was made before the final validation library upgrade.
+
+## AI usage log
+| Work | Who |
+|---|---|
+| Design, source code, tests, simulator, documentation | Written by Claude (Anthropic) in a chat session, from the problem statement |
+| Fixes for dispatch retries, simulator counting and a dependency advisory | Written by Claude |
+| GitHub repo, Render deployment, live load tests, submission | Udit Bansal, following Claude's instructions |
