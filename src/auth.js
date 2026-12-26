@@ -9,7 +9,7 @@ const kdf = promisify(scrypt);
 const hashPassword = async (pw, salt = randomBytes(16).toString('hex')) =>
   `${salt}:${(await kdf(pw, salt, 32)).toString('hex')}`;
 
-export const sign = (user) => jwt.sign({ sub: user.id, role: user.role }, config.jwtSecret, { expiresIn: '24h' });
+export const sign = (user) => jwt.sign({ sub: user.id, role: user.role }, config.jwtSecret, { expiresIn: '7d' });
 
 export async function createUser({ role, name, email, password, lat, lng, capacity }) {
   const id = randomUUID();
