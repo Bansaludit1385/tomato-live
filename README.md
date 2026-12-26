@@ -68,3 +68,6 @@ The model reads orders only through the `get_order` tool, scoped to the signed-i
 - Events are published after commit without an outbox; the SSE snapshot recovers on reconnect.
 - ETA is straight-line distance x 1.3 at 25 km/h, with a 15 minute prep estimate.
 - Eval hooks create accounts without auth. Turn them off outside testing.
+
+## Live
+https://tomato-live-4mif.onrender.com (docs at /docs)
