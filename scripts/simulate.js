@@ -23,6 +23,7 @@ const world = await api('POST', '/api/eval/actors', null, { riders: RIDERS, rest
 let running = true;
 const errors = [];
 const delivered = new Set();
+const own = new Set();
 const assigned = new Map(); // order -> riders that accepted it
 let maxHeld = 0;
 
@@ -40,7 +41,7 @@ async function riderLoop(r) {
       for (const [id, at] of held) {
         if (Date.now() - at < 5000) continue;
         for (const status of ['PICKED_UP', 'DELIVERED']) await api('POST', `/api/orders/${id}/status`, r.token, { status });
-        held.delete(id); delivered.add(id);
+        held.delete(id); if (own.has(id)) delivered.add(id);
       }
       const { offers } = await api('GET', `/api/riders/${r.id}/offers`, r.token);
       for (const o of offers) {
@@ -58,6 +59,7 @@ async function placeOrder(i) {
   await sleep((i / ORDERS) * SPREAD_S * 1000);
   const c = world.customers[i % world.customers.length], rest = world.restaurants[i % world.restaurants.length];
   const order = await api('POST', '/api/orders', c.token, { restaurant_id: rest.id }, { 'idempotency-key': randomUUID() });
+  own.add(order.id);
   const raw = JSON.stringify({ id: `evt_${randomUUID()}`, type: 'payment.succeeded', data: { order_id: order.id, amount: order.total } });
   const t = Math.floor(Date.now() / 1000);
   await api('POST', '/api/payments/webhook', null, raw, { 'x-signature': `t=${t},v1=${createHmac('sha256', SECRET).update(`${t}.${raw}`).digest('hex')}` });
