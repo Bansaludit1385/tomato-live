@@ -102,8 +102,12 @@ export async function sweep() {
   const stale = await q(`SELECT id FROM offers WHERE status='PENDING' AND expires_at <= now() LIMIT 500`);
   for (const f of stale) await expireOffer(f.id);
   const waiting = await q(
-    `SELECT o.id FROM orders o WHERE o.status='READY' AND o.rider_id IS NULL
+    `SELECT o.id, o.pickup_lat, o.pickup_lng FROM orders o WHERE o.status='READY' AND o.rider_id IS NULL
         AND NOT EXISTS (SELECT 1 FROM offers f WHERE f.order_id=o.id AND f.status='PENDING')
-      ORDER BY o.ready_at LIMIT 500`);
-  for (const o of waiting) await enqueueDispatch(o.id);
+      ORDER BY o.ready_at LIMIT 5000`);
+  for (const o of waiting) {
+    // Queue a job only if a rider is online nearby, so abandoned orders cost almost nothing.
+    const near = await nearbyRiders({ lat: o.pickup_lat, lng: o.pickup_lng }, 1);
+    if (near.length) await enqueueDispatch(o.id);
+  }
 }
